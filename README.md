@@ -62,6 +62,28 @@ See the [load-test notes and plots](spark-rack-10/load_test/) for context.
 
 Click either plot to view the annotations at full resolution.
 
+## 19-inch split rack mount
+
+[`spark-rack-19/`](spark-rack-19/) adapts the 10-inch design to a **482.6 × 88 mm,
+19-inch 2U** panel. It is printed as **two mirrored 241.3 mm halves** that bolt
+together at the center, so it still fits a 250 mm-class print bed. Each half
+holds one device behind two 80 mm fans. The inner side walls of the two device
+bays meet back to back and are bolted together with five M4 bolts. For a
+single device, pair one holder half with a vented blank half. This variant has
+not yet been printed or load-tested.
+
+| Two devices | Single device + blank half |
+| --- | --- |
+| [![19-inch split rack mount with two devices](spark-rack-19/img/demo_front.png)](spark-rack-19/img/demo_front.png) | [![19-inch split rack mount with one device and a blank half](spark-rack-19/img/single_device_front.png)](spark-rack-19/img/single_device_front.png) |
+
+[Design notes and hardware](spark-rack-19/README.md) ·
+[OpenSCAD source](spark-rack-19/dgx_spark_rack_mount_19.scad) ·
+[Left half STL](spark-rack-19/dgx_spark_rack_mount_19_left_half.stl) ·
+[Right half STL](spark-rack-19/dgx_spark_rack_mount_19_right_half.stl) ·
+[3MF project](spark-rack-19/dgx_spark_rack_mount_19.3mf) ·
+[Single-device 3MF](spark-rack-19/dgx_spark_rack_mount_19_single.3mf) ·
+[Demo assembly](spark-rack-19/dgx_spark_rack_mount_19_demo.scad)
+
 ## Under-desk mount
 
 [`spark-atom/`](spark-atom/) frees up desk space by securing the computer beneath
