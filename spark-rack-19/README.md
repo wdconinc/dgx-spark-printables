@@ -39,8 +39,10 @@ through the full depth of the mount. They are bolted with five M4 bolts:
   bolts and plain nuts.
 - The floor bolts sit in the side channel next to each wall, below the device
   support height, so their heads and nuts stay clear of the devices.
-- The joint holes are teardrop-shaped, with the tip pointing toward the rear.
-  This lets them print cleanly in the face-down orientation below.
+- The joint holes are teardrop-shaped, with the tip pointing up in the chosen
+  print orientation so they print cleanly without support. It points toward
+  the rear for face-down printing and toward the top for flat-bottom printing
+  (see [Printing](#printing)).
 
 The halves are mirror images, not identical parts: the holder is not
 up/down symmetric, so a rotated copy would not line up. `right_half` is
@@ -57,8 +59,16 @@ you can mirror the left STL in the slicer along X.
 | [`dgx_spark_rack_mount_19_right_half.stl`](dgx_spark_rack_mount_19_right_half.stl) | Right holder half (mirrored) |
 | [`dgx_spark_rack_mount_19_left_blank_half.stl`](dgx_spark_rack_mount_19_left_blank_half.stl) | Left blank half (single-device builds) |
 | [`dgx_spark_rack_mount_19_right_blank_half.stl`](dgx_spark_rack_mount_19_right_blank_half.stl) | Right blank half (single-device builds) |
-| [`dgx_spark_rack_mount_19.3mf`](dgx_spark_rack_mount_19.3mf) | PrusaSlicer project: left + right holder halves, oriented, on one 256 mm plate |
-| [`dgx_spark_rack_mount_19_single.3mf`](dgx_spark_rack_mount_19_single.3mf) | PrusaSlicer project: left holder half + right blank half, same layout |
+| [`dgx_spark_rack_mount_19.3mf`](dgx_spark_rack_mount_19.3mf) | Face down: left + right holder halves on one 256 mm plate |
+| [`dgx_spark_rack_mount_19_single.3mf`](dgx_spark_rack_mount_19_single.3mf) | Face down: left holder half + right blank half on one 256 mm plate |
+| [`dgx_spark_rack_mount_19_flat_left_half.3mf`](dgx_spark_rack_mount_19_flat_left_half.3mf) | Flat bottom: left holder half |
+| [`dgx_spark_rack_mount_19_flat_right_half.3mf`](dgx_spark_rack_mount_19_flat_right_half.3mf) | Flat bottom: right holder half |
+| [`dgx_spark_rack_mount_19_flat_right_blank_half.3mf`](dgx_spark_rack_mount_19_flat_right_blank_half.3mf) | Flat bottom: right blank half |
+| [`make_print_files.py`](make_print_files.py) | Rebuilds all 3MF projects (and, with `--stl`, the STLs) |
+
+The STLs are in the assembled orientation with face-down teardrops. For
+flat-bottom printing, use the flat 3MF projects, or export STLs with
+`print_orientation = "flat_bottom"` (see below).
 
 Hardware for one mount:
 
@@ -74,39 +84,69 @@ Hardware for one mount:
 | --- | --- |
 | Assembled panel | 482.6 × 88 × 5 mm, 2U |
 | Rack hole spacing | 465.1 mm (EIA-310), slots 7 × 10 mm |
-| Half-panel / print footprint | 241.3 × 88 mm, 187.4 mm tall when printed face down |
+| Half-panel / print footprint | Face down: 241.3 × 88 mm, 187.4 mm tall. Flat bottom: 241.3 × 187.4 mm, 88 mm tall |
 | Holder bay per half | 183 mm wide, 41 mm clear of the 450 mm rail opening |
 | Device envelope | 150 × 150 × 50.5 mm, 11.5 mm side clearance (same as 10-inch) |
 | Device spacing | 33 mm between devices (two 11.5 mm clearances + 10 mm spine) |
 
 ## Printing
 
-The two 3MF projects already have both halves placed **front face down** and
-side by side, so they fit on a single 256 × 256 mm plate (241.3 × 186 mm). On a
-smaller bed, such as 250 × 210 mm, delete one object and print the halves one
-at a time. Each object carries per-object overrides: supports on (auto),
-3 perimeters, 30 % infill. Pick your own printer and PETG filament profile
-after opening; the projects don't include a printer profile, and the
-overrides still apply on top of whatever profile you choose. These projects
-were exported with PrusaSlicer 2.9, unlike the 10-inch 3MF, which comes from a
-Bambu Studio–family slicer.
+The halves print in either of two orientations. Both are supported by the
+`print_orientation` option and have their own 3MF projects. Use PETG in
+either case.
 
-Print each half **front face down on the bed**, as for the 10-inch mount. The
-walls, floor and rails then build vertically, and all fan, vent and rack holes
-run vertically through the part. Use PETG, plus supports where your slicer
-flags the rounded wall steps. Use the same wall/infill settings as the 10-inch
-3MF; it raises infill under the floor rails.
+| | Face down (`face_down`, default) | Flat bottom (`flat_bottom`) |
+| --- | --- | --- |
+| On the bed | Front face | Floor, panel edge and walls, as assembled |
+| Footprint, height | 241.3 × 88 mm, 187.4 mm tall | 241.3 × 187.4 mm, 88 mm tall |
+| Per 256 mm plate | Both halves | One half |
+| Supports | Automatic, under the floor rails and back stoppers | Only inside the tops of the two fan openings (enforcers) |
+| Front face | Smooth bed finish, round holes | Layer lines; small holes print sideways |
+| Layer direction vs. load | Floor cantilever loads across layers | Floor cantilever loads along layers |
+| 3MF projects | `dgx_spark_rack_mount_19.3mf`, `..._single.3mf` | `..._flat_left_half.3mf`, `..._flat_right_half.3mf`, `..._flat_right_blank_half.3mf` |
 
-To export other variants, open `dgx_spark_rack_mount_19.scad` and set `part`
-to one of the following:
-`left_half`, `right_half`, `left_blank_half`, `right_blank_half`, `assembly`, `demo`.
-The assembly and demo views use `left_half_type` / `right_half_type`
-(`holder` or `blank`). As with the 10-inch model, check `device_width`,
-`device_depth`, `device_height` and the clearances against your device before
-printing.
+Face down matches the 10-inch model and gives the best front face. Flat
+bottom is the shorter print with much less support material. Strength is
+adequate either way: at the weight of a GB10 system, layer adhesion is not the
+limiting factor. The only geometry that changes between the two is the
+direction of the joint-hole teardrops.
+
+**About the 3MF projects.** Parts are already oriented and centered on a
+256 × 256 mm plate. On a smaller bed, such as 250 × 210 mm, print the
+face-down halves one at a time by deleting one object. The flat-bottom halves
+need at least 241.3 × 187.4 mm.
+
+Settings are stored per object, so they apply on top of whatever printer and
+filament profile you select after opening; the projects don't include a
+printer profile. All objects use 3 perimeters and 30 % infill.
+
+- Face-down objects have automatic supports switched on.
+- Flat-bottom objects have automatic supports switched off. A support
+  enforcer covers the upper half of each fan opening, so the only supports
+  sit inside the openings plus about 1 mm behind the panel. Automatic
+  supports would also build against the front face and the joint wall. The
+  blank half needs no supports.
+
+The projects were exported with PrusaSlicer 2.9, unlike the 10-inch 3MF, which
+comes from a Bambu Studio–family slicer. Run `python3 make_print_files.py` to
+rebuild them after changing the source; it needs `openscad` and
+`prusa-slicer`.
+
+**Exporting from OpenSCAD.** Open `dgx_spark_rack_mount_19.scad` and set
+`part` to one of the following:
+`left_half`, `right_half`, `left_blank_half`, `right_blank_half`, `assembly`,
+`demo`, `left_fan_support_enforcer`, `right_fan_support_enforcer`.
+Also set `print_orientation` to `face_down` or `flat_bottom`. Parts are always
+exported in the assembled orientation; rotate them in the slicer to match. For
+flat-bottom printing in another slicer, load the matching
+`*_fan_support_enforcer` STL as a support enforcer, and leave automatic
+supports off. The assembly and demo views use `left_half_type` /
+`right_half_type` (`holder` or `blank`). As with the 10-inch model, check
+`device_width`, `device_depth`, `device_height` and the clearances against
+your device before printing.
 
 ```bash
-openscad -o dgx_spark_rack_mount_19_left_half.stl -D 'part="left_half"' dgx_spark_rack_mount_19.scad
+openscad -o left_half_flat.stl -D 'part="left_half"' -D 'print_orientation="flat_bottom"' dgx_spark_rack_mount_19.scad
 ```
 
 ## Status

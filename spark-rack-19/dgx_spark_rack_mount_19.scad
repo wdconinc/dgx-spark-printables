@@ -17,19 +17,28 @@
  * The left half spans X = 0 .. half_width with its rack ear at X = 0; the right
  * half is its mirror image about X = half_width.
  *
- * Print orientation: front face down on the bed (+Y up), as for the 10-inch
- * model. Each half then needs a 241.3 x 88 mm footprint and ~188 mm height.
- * Joint bolt holes are teardrop-shaped with their tip toward +Y for this
- * orientation.
+ * Print orientation (print_orientation):
+ *   face_down   - front face on the bed (+Y up), as for the 10-inch model.
+ *                 241.3 x 88 mm footprint, 187.4 mm tall; both halves fit on
+ *                 one 256 mm plate. Round panel holes, best front finish;
+ *                 rails and back stoppers need supports.
+ *   flat_bottom - floor on the bed (+Z up), as assembled. 241.3 x 187.4 mm
+ *                 footprint, 88 mm tall; one half per plate. Shorter print,
+ *                 only the fan-opening tops need supports.
+ * The only geometry that depends on it is the joint bolt holes, which are
+ * teardrop-shaped with their tip pointing up in the chosen orientation.
+ * Parts are always exported in the assembled (model) orientation; rotate them
+ * in the slicer, or use the matching 3MF project.
  *
  * All dimensions are millimetres.
  */
 
-part = "assembly"; // [assembly,demo,left_half,right_half,left_blank_half,right_blank_half]
+part = "assembly"; // [assembly,demo,left_half,right_half,left_blank_half,right_blank_half,left_fan_support_enforcer,right_fan_support_enforcer]
 // Composition of the assembly/demo views.
 left_half_type = "holder"; // [holder,blank]
 right_half_type = "holder"; // [holder,blank]
 selected_part = is_undef(part_override) ? part : part_override;
+print_orientation = "face_down"; // [face_down,flat_bottom]
 
 // EIA-310 19-inch rack: 482.6 mm panel, 465.1 mm hole spacing, 450 mm minimum
 // clear opening between the rails.
@@ -289,6 +298,9 @@ for (b = joint_bolts) {
                    actual_width_clearance,
                str("Joint bolt at ", b, " intrudes into the device"));
 }
+assert(print_orientation == "face_down" ||
+       print_orientation == "flat_bottom",
+       "print_orientation must be face_down or flat_bottom");
 assert(fan_wall_gap >= 4,
        "Too little room between fan frame and joint wall for nut/bolt head");
 
@@ -322,7 +334,7 @@ module vent_slot_2d(length = vent_slot_length,
                 circle(d = width, $fn = 32);
 }
 
-// Teardrop with its tip toward +2D-y, which maps to +Y (print "up").
+// Teardrop with its tip toward +2D-y.
 module teardrop_2d(d) {
     r = d / 2;
     intersection() {
@@ -469,7 +481,10 @@ module joint_bolt_holes() {
         translate([joint_wall_x - 0.1, b[0], b[1]])
             rotate([0, 90, 0])
                 linear_extrude(height = wall + 0.2)
-                    teardrop_2d(joint_bolt_hole_diameter);
+                    // In this frame 2D +y is model +Y and 2D -x is model +Z:
+                    // point the tip up for the selected print orientation.
+                    rotate(print_orientation == "flat_bottom" ? 90 : 0)
+                        teardrop_2d(joint_bolt_hole_diameter);
 }
 
 module holder() {
@@ -518,6 +533,26 @@ module mirror_to_right() {
 
 module left_half(type = "holder") { half(type); }
 module right_half(type = "holder") { mirror_to_right() half(type); }
+
+// Slicer support enforcer for flat_bottom printing: the upper half of each fan
+// opening, radially oversized to take in the opening's surface but inset from
+// the panel faces so the slicer keeps the supports inside the 5 mm panel.
+// Load it as a "support enforcer" with automatic supports switched off.
+fan_support_enforcer_margin = 0.5;
+fan_support_enforcer_face_inset = 1;
+module fan_support_enforcer() {
+    for (fan_x = fan_center_xs)
+        intersection() {
+            translate([fan_x, fan_support_enforcer_face_inset, fan_center_z])
+                rotate([-90, 0, 0])
+                    cylinder(h = front_panel_thickness -
+                                 2 * fan_support_enforcer_face_inset,
+                             d = fan_opening_diameter +
+                                 2 * fan_support_enforcer_margin);
+            translate([fan_x - fan_size / 2, -1, fan_center_z])
+                cube([fan_size, front_panel_thickness + 2, fan_size / 2]);
+        }
+}
 
 module assembly() {
     left_half(left_half_type);
@@ -614,8 +649,11 @@ module demo() {
 
 echo(str("19-inch panel: 2 halves x ", half_width, " x ",
          front_panel_height, " x ", front_panel_thickness, " mm"));
-echo(str("Half print footprint (front face down): ", half_width, " x ",
-         front_panel_height, " mm, height ", holder_y + holder_depth, " mm"));
+echo(print_orientation == "flat_bottom"
+    ? str("Half print footprint (flat bottom): ", half_width, " x ",
+          holder_y + holder_depth, " mm, height ", front_panel_height, " mm")
+    : str("Half print footprint (front face down): ", half_width, " x ",
+          front_panel_height, " mm, height ", holder_y + holder_depth, " mm"));
 echo(str("Holder bay: X ", holder_x, " .. ", half_width,
          " (", holder_outer_width, " mm, ",
          holder_x - rack_rail_inner_x, " mm clear of the rail)"));
@@ -630,6 +668,10 @@ if (selected_part == "left_half") {
     left_half("blank");
 } else if (selected_part == "right_blank_half") {
     right_half("blank");
+} else if (selected_part == "left_fan_support_enforcer") {
+    fan_support_enforcer();
+} else if (selected_part == "right_fan_support_enforcer") {
+    mirror_to_right() fan_support_enforcer();
 } else if (selected_part == "demo") {
     demo();
 } else {

@@ -69,7 +69,9 @@ Click either plot to view the annotations at full resolution.
 together at the center, so it still fits a 250 mm-class print bed. Each half
 holds one device behind two 80 mm fans. The inner side walls of the two device
 bays meet back to back and are bolted together with five M4 bolts. For a
-single device, pair one holder half with a vented blank half. This variant has
+single device, pair one holder half with a vented blank half. The halves can
+be printed front face down (both on one plate) or flat on their bottom (shorter
+print, minimal supports); 3MF projects are provided for both. This variant has
 not yet been printed or load-tested.
 
 | Two devices | Single device + blank half |
@@ -82,6 +84,7 @@ not yet been printed or load-tested.
 [Right half STL](spark-rack-19/dgx_spark_rack_mount_19_right_half.stl) ·
 [3MF project](spark-rack-19/dgx_spark_rack_mount_19.3mf) ·
 [Single-device 3MF](spark-rack-19/dgx_spark_rack_mount_19_single.3mf) ·
+[Flat-bottom 3MFs](spark-rack-19/README.md#printing) ·
 [Demo assembly](spark-rack-19/dgx_spark_rack_mount_19_demo.scad)
 
 ## Under-desk mount
